@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Opened by a friend's challenge link: .../challenge/#640/Kai (score / name). Goes to the zigzag-lanes-privacy site as challenge/index.html.
+     The score and name are after the #, so they stay in the visitor's browser. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zigzag Lanes challenge</title><meta name="description" content="A friend dares you to beat their score in Zigzag Lanes."><meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; font: 500 17px/1.5 system-ui, "Segoe UI", sans-serif; color: #eef0ff; background: linear-gradient(#10142a, #1a2348 60%, #2b1f55); text-align: center; }
+  main { width: 100%; max-width: 380px; display: grid; gap: 14px; }
+  h1 { font-size: 21px; letter-spacing: .08em; text-transform: uppercase; } h1 span { color: #ff5d73; }
+  #who { font-size: 19px; overflow-wrap: anywhere; } #n { font-size: 72px; font-weight: 800; line-height: 1; color: #ffc857; font-variant-numeric: tabular-nums; }
+  a { display: block; padding: 16px; border-radius: 14px; font-weight: 800; text-decoration: none; }
+  [hidden] { display: none; }
+  #play { font-size: 22px; color: #241500; background: #ffc857; } #store { color: #cfd4f5; border: 2px solid #5b64a8; } a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+</style></head><body><main>
+<h1>Zigzag <span>Lanes</span></h1><p id="who"></p><div id="n"></div><p id="q"></p><a id="play"></a><a id="store"></a>
+</main><script>
+const PLAY = 'https://play.google.com/store/apps/details?id=com.zigzaglanes.game', TX = {
+  en: ['{name} scored', 'Can you beat it?', 'Accept the challenge', 'Get it on Google Play', 'A friend', 'Dodge the walls. Beat your friends.'],
+  es: ['{name} hizo', '¿Puedes superarlo?', 'Aceptar el reto', 'Descargar en Google Play', 'Un amigo', 'Esquiva los muros. Supera a tus amigos.'],
+  pt: ['{name} fez', 'Consegue superar?', 'Aceitar o desafio', 'Baixar no Google Play', 'Um amigo', 'Desvie das paredes. Supere seus amigos.'],
+  ar: ['سجّل {name}', 'هل يمكنك تجاوزها؟', 'اقبل التحدي', 'احصل عليها من Google Play', 'صديق', 'تفادَ الجدران وتفوّق على أصدقائك.'] };
+const $ = id => document.getElementById(id);
+function show() {
+  const lang = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2)).find(l => TX[l]) || 'en', t = TX[lang], m = /^#(\d{1,7})(?:\/(.*))?$/.exec(location.hash);
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  let name = ''; try { name = decodeURIComponent((m && m[2]) || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16); } catch (e) {}
+  const s = m ? Number(m[1]) : 0, android = /Android/i.test(navigator.userAgent);
+  $('who').textContent = s ? t[0].replace('{name}', () => '\u2068' + (name || t[4]) + '\u2069') : ''; $('n').textContent = s ? s.toLocaleString(lang) : ''; $('n').hidden = !s; $('q').textContent = s ? t[1] : t[5];
+  $('play').textContent = t[2]; $('store').textContent = t[3]; $('store').href = PLAY; $('play').hidden = !s || !android;
+  // Opens the game when it's installed, else Google Play
+  $('play').href = 'intent://challenge/' + s + '/' + encodeURIComponent(name) + '#Intent;scheme=zigzaglanes;package=com.zigzaglanes.game;S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
+}
+addEventListener('hashchange', show); show();
+</script></body></html>
